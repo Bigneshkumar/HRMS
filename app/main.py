@@ -1,26 +1,29 @@
-from fastapi import FastAPI, Depends
-from app.schemas import InboundMessage, ProcessResponse
-from app.security.auth import verify_api_key
-from app.agent.logic import get_response_and_state
-from app.intelligence.parser import extract_intelligence
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes import router
 
-app = FastAPI(title="Paharedaar AI")
+app = FastAPI(
+    title="Paharedaar AI",
+    description="Agentic Honeypot for Scam Detection & Intelligence Extraction",
+    version="1.0.0"
+)
 
-@app.post("/paharedaar/process", response_model=ProcessResponse)
-def process_message(
-    payload: InboundMessage,
-    auth: str = Depends(verify_api_key)
-):
-    intel = extract_intelligence(payload.message)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-    result = get_response_and_state(
-        payload.message,
-        payload.state
-    )
+# ✅ REQUIRED FOR RENDER HEALTH CHECK
+@app.get("/")
+def health_check():
+    return {
+        "status": "ok",
+        "service": "Paharedaar AI",
+        "message": "Honeypot API is live"
+    }
 
-    return ProcessResponse(
-        reply=result["reply"],
-        state=result["next_state"],
-        status="collecting" if any(intel.values()) else "idle",
-        extracted_intelligence=intel
-    )
+# Main honeypot API
+app.include_router(router, prefix="/paharedaar")
