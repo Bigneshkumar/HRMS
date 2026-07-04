@@ -419,7 +419,7 @@ const Auth = (() => {
             token: generateToken(),
             expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
         });
-        showToast(\`Welcome back, \${escapeHTML(user.name)}!\`, 'success');
+        showToast(`Welcome back, ${escapeHTML(user.name)}!`, 'success');
         emit('auth:login', user);
     }
 
